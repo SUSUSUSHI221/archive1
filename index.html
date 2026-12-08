@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="世界の暦法を図版とともに比較するデジタルアーカイブ" />
+  <title>CALENDAR ARCHIVE — なぜ現代、グレゴリオ暦が使われているのか？</title>
+  <style>
+    :root {
+      --paper: #F6F4EE;
+      --ink: #141414;
+      --red: #D9381E;
+      --navy: #1B365D;
+      --line: #D8D3C8;
+      --muted: #726f69;
+      --card: #FCFBF7;
+      --sans: "Helvetica Neue", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      --serif: "Iowan Old Style", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.65; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+    .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 93%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    .masthead { max-width: 1440px; margin: auto; padding: 13px 32px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+    .eyebrow, .section-kicker, .card-no, .tiny-label { font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .brand { font-weight: 900; letter-spacing: -.045em; font-size: clamp(20px, 2vw, 31px); white-space: nowrap; }
+    .edition { color: var(--red); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+    .nav-tabs { max-width: 1440px; margin: 9px auto 0; padding: 0 32px; display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab { flex: 0 0 auto; cursor: pointer; border: 0; background: none; border-bottom: 3px solid transparent; padding: 10px 18px 11px; font-size: 12px; font-weight: 800; letter-spacing: .045em; }
+    .nav-tab[aria-selected="true"] { border-color: var(--red); color: var(--red); }
+    main { max-width: 1440px; margin: 0 auto; padding: 0 32px 70px; }
+    .view { display: none; animation: appear .3s ease; }
+    .view.is-active { display: block; }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .intro { padding: clamp(35px, 7vw, 88px) 0 32px; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(210px, .5fr); align-items: end; gap: 30px; border-bottom: 1px solid var(--ink); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-family: var(--serif); font-size: clamp(37px, 5.7vw, 83px); letter-spacing: -.075em; line-height: .98; font-weight: 500; max-width: 1050px; margin: 8px 0 0; }
+    .intro-question { font-family: var(--serif); margin: 0; max-width: 345px; font-size: 14px; line-height: 1.8; }
+    .intro-question::before { content: "QUESTION"; display: block; font-family: var(--sans); color: var(--red); font-size: 10px; font-weight: 800; letter-spacing: .14em; margin-bottom: 6px; }
+    .time-layout { padding-top: clamp(26px, 5vw, 66px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(265px, .34fr); gap: 36px; }
+    .dial-area { min-width: 0; }
+    .section-title { font-family: var(--serif); font-size: clamp(28px, 3.5vw, 46px); font-weight: 500; line-height: 1; letter-spacing: -.055em; margin: 7px 0 20px; }
+    .section-note { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .date-stamp { border-top: 1px solid var(--ink); display: flex; justify-content: space-between; padding: 8px 0; font-size: 12px; font-weight: 800; letter-spacing: .05em; }
+    .date-stamp strong { color: var(--red); }
+    .drum-shell { position: relative; border: 1px solid var(--ink); background: var(--card); display: grid; grid-template-columns: 1fr 1fr; min-height: 300px; overflow: hidden; }
+    .drum-shell::before, .drum-shell::after { content: ""; pointer-events: none; z-index: 3; position: absolute; left: 0; right: 0; height: 36%; }
+    .drum-shell::before { top: 0; background: linear-gradient(var(--card), rgba(252,251,247,.1)); }
+    .drum-shell::after { bottom: 0; background: linear-gradient(rgba(252,251,247,.1), var(--card)); }
+    .picker { position: relative; min-height: 300px; display: grid; grid-template-columns: 41px minmax(0, 1fr) 41px; border-right: 1px solid var(--line); }
+    .picker:last-child { border-right: 0; }
+    .picker-label { position: absolute; z-index: 4; top: 16px; left: 50%; translate: -50%; font-size: 10px; font-weight: 800; letter-spacing: .16em; white-space: nowrap; }
+    .picker-scroll { height: 300px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; padding: 126px 0; position: relative; z-index: 2; }
+    .picker-scroll::-webkit-scrollbar { display: none; }
+    .picker-option { border: 0; background: none; display: block; width: 100%; height: 48px; scroll-snap-align: center; cursor: pointer; color: #8d8982; font-family: var(--serif); font-size: 23px; transition: .18s ease; }
+    .picker-option.is-selected { color: var(--ink); font-size: 31px; font-weight: 600; }
+    .picker-arrow { position: relative; z-index: 4; align-self: center; justify-self: center; width: 28px; height: 28px; border: 1px solid var(--line); cursor: pointer; background: var(--paper); border-radius: 50%; line-height: 1; padding: 0; font-size: 16px; }
+    .picker-arrow:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+    .pick-indicator { pointer-events: none; position: absolute; z-index: 3; left: 0; right: 0; top: 126px; height: 48px; border-top: 1px solid var(--red); border-bottom: 1px solid var(--red); background: rgba(217,56,30,.035); }
+    .year-corner { position: absolute; z-index: 5; bottom: 9px; left: 12px; font-size: 10px; letter-spacing: .08em; color: var(--muted); }
+    .dial-caption { margin: 10px 0 0; display: flex; justify-content: space-between; gap: 16px; font-size: 11px; color: var(--muted); }
+    .dial-caption b { font-weight: 700; color: var(--ink); }
+    .dial-aside { align-self: end; }
+    .side-feature { border-top: 4px solid var(--navy); padding-top: 12px; }
+    .side-feature p { font-family: var(--serif); font-size: 18px; letter-spacing: -.025em; line-height: 1.45; margin: 7px 0 16px; }
+    .fact-rule { padding: 11px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+    .fact-rule span:last-child { font-weight: 700; text-align: right; }
+    .calendar-index { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .calendar-index button { border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 6px 10px; cursor: pointer; font-size: 11px; font-weight: 700; }
+    .calendar-index button:hover { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+    .calendar-grid { margin-top: 17px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
+    .calendar-card { position: relative; min-height: 266px; padding: 15px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--ink); background: var(--card); cursor: pointer; transition: transform .2s ease, background .2s ease; }
+    .calendar-card:hover { transform: translateY(-4px); background: #fff; z-index: 2; box-shadow: 0 7px 0 var(--ink); }
+    .calendar-card .card-no { color: var(--red); }
+    .calendar-card h3 { font-size: 16px; line-height: 1.2; margin: 6px 0 2px; }
+    .cal-date { color: var(--navy); font-family: var(--serif); font-size: 18px; line-height: 1.25; min-height: 45px; margin-top: 9px; }
+    .cal-sub { color: var(--muted); font-size: 11px; line-height: 1.45; min-height: 38px; }
+    .struct-bars { margin-top: 16px; display: flex; align-items: end; gap: 3px; height: 33px; }
+    .struct-bars i { display: block; background: var(--ink); flex: 1; min-width: 3px; }
+    .struct-bars i:nth-child(3n) { background: var(--red); }
+    .cal-foot { position: absolute; bottom: 13px; left: 15px; right: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+    .moon { font-size: 24px; line-height: 1; }
+
+    .compare-header { padding: clamp(35px, 7vw, 88px) 0 25px; border-bottom: 1px solid var(--ink); display: grid; grid-template-columns: 1.5fr .7fr; gap: 28px; align-items: end; }
+    .compare-header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .comparison { padding: 32px 0 36px; border-bottom: 1px solid var(--ink); overflow-x: auto; }
+    .matrix { min-width: 780px; }
+    .matrix-head, .matrix-row { display: grid; grid-template-columns: 1.35fr repeat(5, 1fr); align-items: center; column-gap: 16px; }
+    .matrix-head { font-size: 10px; line-height: 1.25; letter-spacing: .07em; font-weight: 800; padding: 0 0 11px; border-bottom: 2px solid var(--ink); }
+    .matrix-row { min-height: 78px; border-bottom: 1px solid var(--line); }
+    .matrix-cal { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .matrix-cal span { color: var(--red); font-size: 10px; }
+    .score { position: relative; height: 8px; background: #e2ded5; overflow: hidden; }
+    .score i { display: block; height: 100%; background: var(--ink); }
+    .score.season i, .score.admin i { background: var(--red); }
+    .score.week i { background: var(--navy); }
+    .score::after { content: attr(data-score); position: absolute; right: 3px; top: -18px; font-size: 9px; color: var(--muted); }
+    .legend { padding-top: 9px; color: var(--muted); font-size: 11px; }
+    .conclusion { margin-top: 48px; padding: clamp(24px, 4vw, 56px); background: var(--ink); color: var(--paper); display: grid; grid-template-columns: .95fr 1.4fr; gap: 55px; }
+    .conclusion .section-kicker { color: #eeb4aa; }
+    .conclusion h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.06em; line-height: .98; margin: 8px 0 0; font-size: clamp(34px, 4vw, 61px); }
+    .conclusion p { margin: 0; font-family: var(--serif); font-size: clamp(18px, 2vw, 25px); letter-spacing: -.025em; line-height: 1.55; }
+    .conclusion strong { color: #ff7158; font-weight: inherit; }
+    .tradeoff { margin-top: 25px; padding-top: 15px; border-top: 1px solid #555; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: 12px; }
+    .tradeoff b { color: #eeb4aa; display: block; font-size: 10px; letter-spacing: .12em; margin-bottom: 5px; }
+
+    .archive-top { padding: clamp(35px, 7vw, 88px) 0 22px; border-bottom: 1px solid var(--ink); }
+    .archive-top .section-title { margin-bottom: 7px; }
+    .archive-top p { max-width: 650px; margin: 0; color: var(--muted); font-size: 13px; }
+    .archive-controls { padding: 18px 0; display: grid; grid-template-columns: minmax(210px, 1fr) auto; gap: 16px; align-items: start; border-bottom: 1px solid var(--line); }
+    .search-wrap { position: relative; }
+    .search-wrap input { width: 100%; background: transparent; border: 0; border-bottom: 2px solid var(--ink); padding: 8px 30px 8px 0; font-size: 16px; border-radius: 0; }
+    .search-wrap::after { content: "⌕"; position: absolute; right: 4px; top: 5px; font-size: 23px; }
+    .sort-wrap { display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+    .sort-wrap label { font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+    .sort-wrap select { border: 1px solid var(--ink); background: var(--paper); padding: 7px 28px 7px 9px; border-radius: 0; font-weight: 700; }
+    .filter-bar { padding: 16px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+    .filter-set, .tag-set { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-button, .tag-button { cursor: pointer; background: transparent; border: 1px solid var(--line); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 99px; }
+    .filter-button.is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .tag-button.is-active { background: var(--red); color: var(--paper); border-color: var(--red); }
+    .count { font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .definition { display: none; margin: 0; padding: 11px 14px; border-left: 3px solid var(--red); background: #eeeae1; font-family: var(--serif); font-size: 13px; }
+    .definition.is-visible { display: block; }
+    .tag-filter { padding: 16px 0; border-bottom: 1px solid var(--ink); }
+    .tag-filter .tiny-label { margin-bottom: 8px; }
+    .archive-grid { display: grid; grid-template-columns: repeat(5, 1fr); border-left: 1px solid var(--line); }
+    .archive-card { min-width: 0; padding: 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); cursor: pointer; background: var(--card); transition: .2s ease; }
+    .archive-card:hover { background: white; box-shadow: inset 0 -3px var(--red); }
+    .archive-thumb { position: relative; aspect-ratio: 1 / 1.07; overflow: hidden; background: #dfd9cd; }
+    .archive-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.78) contrast(1.05); transition: transform .35s ease, filter .35s ease; }
+    .archive-card:hover img { transform: scale(1.04); filter: saturate(1) contrast(1); }
+    .archive-card h3 { margin: 9px 0 3px; font-size: 13px; line-height: 1.35; }
+    .archive-meta { display: flex; justify-content: space-between; gap: 5px; color: var(--muted); font-size: 10px; }
+    mark { background: #f9c964; color: inherit; padding: 0 1px; }
+    .no-results { display: none; grid-column: 1 / -1; padding: 70px 0; text-align: center; }
+    .no-results.is-visible { display: block; }
+    .no-results h3 { font-family: var(--serif); font-size: 30px; font-weight: 500; margin: 0 0 10px; }
+    .no-results p { color: var(--muted); font-size: 13px; margin: 0; }
+    .no-results .tag-set { justify-content: center; margin-top: 17px; }
+
+    .modal { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 18px; background: rgba(20,20,20,.55); backdrop-filter: blur(6px); }
+    .modal.is-open { display: grid; animation: appear .2s ease; }
+    .modal-panel { width: min(1040px, 100%); max-height: min(780px, calc(100svh - 36px)); overflow-y: auto; background: var(--paper); border: 1px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); position: relative; }
+    .modal-close { position: sticky; top: 12px; float: right; z-index: 2; margin: 12px; width: 34px; height: 34px; cursor: pointer; border: 1px solid var(--ink); background: var(--paper); border-radius: 50%; font-size: 18px; }
+    .modal-content { padding: clamp(23px, 4vw, 55px); clear: both; }
+    .detail-layout { display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 1.1fr); gap: clamp(22px, 4vw, 55px); }
+    .detail-image { background: #dcd5c8; position: sticky; top: 55px; align-self: start; }
+    .detail-image img { width: 100%; max-height: 500px; object-fit: contain; display: block; }
+    .modal h2 { font-family: var(--serif); font-size: clamp(30px, 4.6vw, 53px); line-height: 1; letter-spacing: -.06em; font-weight: 500; margin: 8px 0 20px; }
+    .detail-lead { font-family: var(--serif); font-size: 18px; line-height: 1.65; }
+    .detail-heading { padding-top: 17px; margin: 22px 0 9px; border-top: 1px solid var(--line); font-size: 10px; letter-spacing: .12em; }
+    .detail-copy { color: #373634; font-size: 13px; }
+    .meter-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 25px; }
+    .meter-name { display: flex; justify-content: space-between; gap: 5px; font-size: 11px; font-weight: 700; }
+    .meter { height: 6px; margin-top: 4px; background: #ddd8ce; }
+    .meter i { display: block; height: 100%; background: var(--ink); }
+    .archive-detail { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(0, 1.25fr); gap: clamp(22px, 4vw, 55px); }
+    .archive-detail .detail-image { top: 55px; }
+    .archive-detail dl { margin: 0; display: grid; grid-template-columns: 72px 1fr; font-size: 12px; }
+    .archive-detail dt, .archive-detail dd { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .archive-detail dt { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+    .modal-tag { display: inline-block; background: #e8e3d9; border-radius: 99px; padding: 3px 8px; margin: 2px; font-size: 10px; font-weight: 700; }
+    .modal-caption { font-family: var(--serif); font-size: 16px; line-height: 1.6; margin: 20px 0 0; }
+    .modal figure { margin: 0; }
+    .modal figcaption { padding: 8px; font-size: 10px; color: var(--muted); border-top: 1px solid var(--line); }
+    body.modal-open { overflow: hidden; }
+
+    @media (max-width: 1050px) {
+      .calendar-grid, .archive-grid { grid-template-columns: repeat(3, 1fr); }
+      .calendar-card { min-height: 230px; }
+    }
+    @media (max-width: 720px) {
+      .masthead, .nav-tabs, main { padding-left: 17px; padding-right: 17px; }
+      .masthead { padding-top: 11px; }
+      .edition { display: none; }
+      .nav-tab { padding-left: 12px; padding-right: 12px; font-size: 10px; }
+      .intro, .compare-header, .conclusion { grid-template-columns: 1fr; }
+      .intro { padding-top: 38px; gap: 23px; }
+      h1 { font-size: clamp(38px, 12vw, 60px); }
+      .time-layout { grid-template-columns: 1fr; gap: 25px; }
+      .dial-aside { order: -1; }
+      .side-feature { display: none; }
+      .drum-shell { min-height: 255px; }
+      .picker, .picker-scroll { min-height: 255px; height: 255px; }
+      .picker-scroll { padding-top: 103px; padding-bottom: 103px; }
+      .pick-indicator { top: 103px; }
+      .picker-label { top: 9px; }
+      .calendar-grid, .archive-grid { grid-template-columns: repeat(2, 1fr); }
+      .calendar-card { min-height: 210px; }
+      .calendar-card h3 { font-size: 14px; }
+      .cal-date { font-size: 15px; }
+      .archive-controls, .filter-bar { grid-template-columns: 1fr; }
+      .sort-wrap { justify-content: space-between; }
+      .count { text-align: right; }
+      .comparison { margin-right: -17px; padding-right: 17px; }
+      .conclusion { gap: 26px; }
+      .tradeoff { grid-template-columns: 1fr; gap: 13px; }
+      .detail-layout, .archive-detail { grid-template-columns: 1fr; }
+      .detail-image { position: static; }
+      .detail-image img { max-height: 310px; }
+      .modal-content { padding: 21px; }
+      .meter-list { grid-template-columns: 1fr; }
+      .modal-panel { box-shadow: 5px 5px 0 var(--ink); }
+    }
+    @media (max-width: 380px) { .calendar-grid, .archive-grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="masthead">
+      <div class="brand">CALENDAR ARCHIVE</div>
+      <div class="edition">FIELD NOTES / VOL. 01</div>
+    </div>
+    <nav class="nav-tabs" aria-label="サイト内ナビゲーション">
+      <button class="nav-tab" type="button" data-tab="dial" aria-selected="true">01 — TIME DIAL</button>
+      <button class="nav-tab" type="button" data-tab="why" aria-selected="false">02 — WHY GREGORIAN?</button>
+      <button class="nav-tab" type="button" data-tab="archive" aria-selected="false">03 — ARCHIVE INDEX</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="dial" class="view is-active" aria-labelledby="dial-title">
+      <div class="intro">
+        <div>
+          <div class="eyebrow">A field guide to keeping time</div>
+          <h1 id="dial-title">なぜ現代、<br>グレゴリオ暦が使われているのか？</h1>
+        </div>
+        <p class="intro-question">季節との一致・月の均一性・週の連続性という異なる基準で世界の暦法と実際の暦図版を比べたとき、なぜ国際社会では月の日数が不規則な暦が「使いやすい標準」として選ばれ続けているのか？</p>
+      </div>
+
+      <div class="time-layout">
+        <div class="dial-area">
+          <div class="section-kicker">TIME DIAL / DRUM ROLL CALCULATOR</div>
+          <h2 class="section-title">指先で、同じ一日を<br>5つの時間に翻訳する。</h2>
+          <div class="date-stamp"><span>SELECTED / <span id="selectedIso">2026.01.01</span></span><strong id="selectedWeekday">THU</strong></div>
+          <div class="drum-shell" aria-label="月日を選択するドラムロール">
+            <div class="pick-indicator" aria-hidden="true"></div>
+            <div class="picker" data-picker="month">
+              <span class="picker-label">MONTH</span>
+              <button class="picker-arrow" type="button" data-step="-1" data-target="month" aria-label="月を戻す">↑</button>
+              <div id="monthScroll" class="picker-scroll" aria-label="月のドラムロール"></div>
+              <button class="picker-arrow" type="button" data-step="1" data-target="month" aria-label="月を進める">↓</button>
+            </div>
+            <div class="picker" data-picker="day">
+              <span class="picker-label">DAY</span>
+              <button class="picker-arrow" type="button" data-step="-1" data-target="day" aria-label="日を戻す">↑</button>
+              <div id="dayScroll" class="picker-scroll" aria-label="日のドラムロール"></div>
+              <button class="picker-arrow" type="button" data-step="1" data-target="day" aria-label="日を進める">↓</button>
+              <span class="year-corner">GREGORIAN / 2026</span>
+            </div>
+          </div>
+          <div class="dial-caption"><span><b>SCROLL / DRAG / SWIPE</b>　中央の赤線に吸着します</span><span id="dateValidity">365日の年</span></div>
+        </div>
+        <aside class="dial-aside">
+          <div class="side-feature">
+            <div class="section-kicker">EDITOR'S NOTE</div>
+            <p>「均一な月」より、<br>季節と週を<span style="color:var(--red)">同時に守る</span>こと。</p>
+          </div>
+          <div class="fact-rule"><span>地球の公転</span><span>365.2422 日</span></div>
+          <div class="fact-rule"><span>グレゴリオ暦の平均年</span><span>365.2425 日</span></div>
+          <div class="fact-rule"><span>1年の差</span><span>約 26 秒</span></div>
+          <div class="fact-rule"><span>採用の鍵</span><span>季節 × 7日週</span></div>
+        </aside>
+      </div>
+
+      <div id="calendarIndex" class="calendar-index" aria-label="暦法の詳細を開く"></div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </section>
+
+    <section id="why" class="view" aria-labelledby="why-title">
+      <div class="compare-header">
+        <div>
+          <div class="section-kicker">WHY GREGORIAN? / COMPARATIVE INDEX</div>
+          <h2 id="why-title" class="section-title">「正しい」暦ではなく、<br>異なる要求の交点。</h2>
+        </div>
+        <p>数値は各暦法の仕組みを、現代の国際的な利用場面から相対評価したもの。高いほど「優れた暦」ではなく、何を優先して設計されたかを示す。</p>
+      </div>
+      <div class="comparison">
+        <div id="comparisonMatrix" class="matrix"></div>
+        <p class="legend">バーは 5 段階の相対指標。赤＝季節・事務、青＝7曜日との親和性、黒＝その他の観点。</p>
+      </div>
+      <article class="conclusion">
+        <div>
+          <div class="section-kicker">THE COMPROMISE THAT TRAVELED</div>
+          <h2>不規則さは、<br>欠点だけではない。</h2>
+        </div>
+        <div>
+          <p>グレゴリオ暦は、<strong>農業・経済に不可欠な季節との一致</strong>を高い精度で保ちつつ、宗教と生活に根づいた<strong>7日周期を途切れさせない</strong>。月の長さの不揃いは残ったが、それは既存社会のリズムを壊さずに世界規模の調整を可能にした「妥協の形」だった。</p>
+          <div class="tradeoff">
+            <div><b>MERIT</b>天文学的な補正を暦の内部に持ち、年・季節・週を共通の帳簿に置ける。国境を越えた契約、物流、会計の基盤になる。</div>
+            <div><b>LIMIT</b>月の長さから日数を直感できず、月齢とも連動しない。合理性は自然の見え方を単純化することと引き換えにある。</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="archive" class="view" aria-labelledby="archive-title">
+      <div class="archive-top">
+        <div class="section-kicker">PRIMARY MATERIALS / 10 PLATES</div>
+        <h2 id="archive-title" class="section-title">ARCHIVE INDEX</h2>
+        <p>円環、格子、歯車。時間を可視化するための10の図版。写真を開くと資料の全情報を読めます。</p>
+      </div>
+      <div class="archive-controls">
+        <label class="search-wrap"><input id="searchInput" type="search" autocomplete="off" placeholder="名前・暦法・タグ・メモを検索" aria-label="資料を検索"></label>
+        <div class="sort-wrap"><label for="sortSelect">SORT</label><select id="sortSelect"><option value="timeline">年表順</option><option value="name">名前順</option><option value="category">分類順</option></select></div>
+      </div>
+      <div class="filter-bar">
+        <div id="categoryFilters" class="filter-set" aria-label="分類で絞り込み"></div>
+        <div class="count" id="archiveCount">10 / 10件</div>
+      </div>
+      <p id="definition" class="definition"></p>
+      <div class="tag-filter"><div class="tiny-label">TAG FILTER / 複数選択は AND 検索</div><div id="tagFilters" class="tag-set"></div></div>
+      <div id="archiveGrid" class="archive-grid">
+        <div id="noResults" class="no-results"><h3>見つかりませんでした</h3><p>語尾を変えるか、タグから探してみてください。</p><div id="suggestedTags" class="tag-set"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="detailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <button id="modalClose" class="modal-close" type="button" aria-label="閉じる">×</button>
+      <div id="modalContent" class="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    const CALENDAR_YEAR = 2026;
+    const categories = {
+      'すべて': 'すべての資料を表示します。',
+      '太陽暦': '太陽の動き（季節の巡り）を基準とし、1年を約365日とする暦法。農業や年間スケジュールと季節がズレないのが特徴。',
+      '太陰暦': '月の満ち欠け（約29.5日）を1ヶ月の基準とする暦法。日付を見れば今夜の月の形がわかるが、1年が約354日となり季節とズレていく。',
+      '複合・周期暦': '太陽や月の観測に加え、特定の数の周期（13や20など）を組み合わせて宇宙や自然のリズムを捉える暦法。'
+    };
+    const archiveItems = [
+      { id: 1, image: 'images/01.jpg', fallback: '', name: 'イスラム暦（太陰円環図）', category: '太陰暦', calendar: 'ヒジュラ暦', year: '18世紀頃', order: 1800, tags: ['円形図','月の満ち欠け','宗教・儀礼'], note: 'オスマン語・アラビア文字の写本。29〜30日の月の満ち欠けが円周に描かれ、日付と月の形が一致する。' },
+      { id: 2, image: 'images/02.jpg', fallback: '', name: 'イスラム暦（月宿と太陽の円環図）', category: '太陰暦', calendar: 'ヒジュラ暦', year: '17世紀頃', order: 1700, tags: ['円形図','月の満ち欠け','太陽'], note: '金泥を用いた写本。純粋太陰暦のため1年が354日となり、毎年季節が約11日ずつ移動する。' },
+      { id: 3, image: 'images/03.jpg', fallback: 'images/03.jpeg', name: 'エチオピア暦（ゲエズ文字計算円盤）', category: '太陽暦', calendar: 'エチオピア暦', year: '19世紀頃', order: 1900, tags: ['円形図','月が均一','宗教・儀礼'], note: '1ヶ月がすべて30日で12ヶ月＋年末に5〜6日の「13ヶ月目」を持つ均等構造の太陽暦。' },
+      { id: 4, image: 'images/04.jpg', fallback: '', name: 'アステカ暦（トバール絵文書の260日周期図）', category: '複合・周期暦', calendar: 'メソアメリカ暦', year: '1585年頃', order: 1585, tags: ['円形図','太陽','数のリズム'], note: '中心の太陽を20の日の記号と1〜13の数字が囲む。マヤ暦と同系統の均等な周期構造を持つ。' },
+      { id: 5, image: 'images/05.jpg', fallback: '', name: 'グレゴリオ暦（1595年万年暦グリッド）', category: '太陽暦', calendar: 'グレゴリオ暦', year: '1595年', order: 1595, tags: ['グリッド表','季節がズレない','事務処理向き'], note: '1月〜12月の縦長グリッド表。各月の日数が28・30・31日と不揃いである様子が視覚的に表れている。' },
+      { id: 6, image: 'images/06.jpg', fallback: 'images/06.jpeg', name: '16世紀ドイツの円形万年暦', category: '太陽暦', calendar: 'ユリウス暦・教会暦', year: '16世紀', order: 1500, tags: ['円形図','太陽','月の満ち欠け'], note: '太陽と月のサイクル・祝祭日を同心円状のディスクに詰め込んだ回転式風の計算図版。' },
+      { id: 7, image: 'images/07.jpg', fallback: 'images/07.jpeg', name: 'グレゴリオ暦改暦の天文学解説図', category: '太陽暦', calendar: 'グレゴリオ暦', year: '1582年', order: 1582, tags: ['グリッド表','季節がズレない','太陽'], note: '1582年の改暦時に作成されたイタリア語図版。春分のズレを修正し季節と一致させるための天文学的根拠を示す。' },
+      { id: 8, image: 'images/08.jpg', fallback: 'images/08.jpeg', name: '中世フランスの黄道十二宮・月齢天文図', category: '複合・周期暦', calendar: '中世天文暦', year: '15世紀', order: 1400, tags: ['円形図','太陽','月の満ち欠け'], note: '15世紀の時祷書。中心の太陽・月と、季節を示す12星座・月齢の輪が重なり合う多層構造。' },
+      { id: 9, image: 'images/09.jpg', fallback: '', name: 'ペルシア暦（天文暦表・タクウィーム）', category: '太陽暦', calendar: 'ペルシア暦', year: '18世紀頃', order: 1801, tags: ['グリッド表','季節がズレない','事務処理向き'], note: '春分を元日とし前半6ヶ月は31日、後半は30日と規則的。天文観測に基づく世界最高精度の太陽暦。' },
+      { id: 10, image: 'images/10.jpg', fallback: '', name: 'マヤ暦（ハアブ暦・ツォルキン暦の木製円盤）', category: '複合・周期暦', calendar: 'マヤ暦', year: '現代復元', order: 2026, tags: ['円形図','数のリズム','事務処理向き'], note: '20日×18ヶ月＋5日のハアブ暦と、13日×20日のツォルキン暦が歯車のように噛み合う均等周期の暦法。' }
+    ];
+    const calendarInfo = {
+      gregorian: { no:'01', title:'グレゴリオ暦', type:'太陽暦 / WORLD STANDARD', image:5, structure:'12か月 / 28・30・31日', description:'1582年に導入された太陽暦。4で割り切れる年を閏年にするが、100で割り切れる年は平年、ただし400で割り切れる年は再び閏年にする。春分と季節のずれを小さくする補正を、日常の12か月に組み込んでいる。', use:'季節と密接な農業・学校・会計の年を保ち、国境を越えた日付交換にも向く。一方で、月の日数は暗記が必要で月齢は読めない。', scores:[5,2,1,5,5], bars:[31,28,31,30,31,30,31,31,30,31,30,31] },
+      persian: { no:'02', title:'ペルシア暦', type:'太陽暦 / EQUINOX BASED', image:9, structure:'31日×6 + 30日×5 + 29/30日', description:'春分の日を元日とする太陽暦。前半の6か月は31日、後半の5か月は30日、最後の月だけが29日または30日となる。季節への精度と月の規則性を高い水準で両立する。', use:'年の始まりが春の到来という自然の出来事に結びつく。地域の伝統として強い一方、国際取引ではグレゴリオ暦との変換が必要になる。', scores:[5,4,1,4,3], bars:[31,31,31,31,31,31,30,30,30,30,30,29] },
+      ethiopian: { no:'03', title:'エチオピア暦', type:'太陽暦 / THIRTEEN MONTHS', image:3, structure:'30日×12 + 5/6日の13か月目', description:'1か月を30日で揃えた12か月のあとに、5日（閏年は6日）の小さな13か月目を置く太陽暦。月と月の形が極めて見通しよく、年末に余りを集める発想である。', use:'月ごとの計算が簡潔で、日常の把握に強い。西暦と年の始まりが異なるため、国際社会では併記や換算が必要になる。', scores:[4,5,1,4,3], bars:[30,30,30,30,30,30,30,30,30,30,30,30,5] },
+      hijri: { no:'04', title:'ヒジュラ暦', type:'純粋太陰暦 / LUNAR', image:1, structure:'29日と30日の月 × 12', description:'新月から次の新月までを1か月とする純粋太陰暦。約354日の年のため、季節に対する位置は毎年約11日早まる。宗教的な月と儀礼の時機を、空に見える月と強く結びつける。', use:'日付が月齢と響き合い、断食月などの宗教生活を支える。季節を固定した農事年や、長期の国際的な年次計画には別の基準が要る。', scores:[1,4,5,3,4], bars:[30,29,30,29,30,29,30,29,30,29,30,29] },
+      maya: { no:'05', title:'マヤ／メソアメリカ暦', type:'複合・周期暦 / INTERLOCKING CYCLES', image:10, structure:'365日ハアブ + 260日ツォルキン', description:'20日×18か月と年末の5日からなるハアブ暦に、13の数と20の日名が巡る260日のツォルキン暦を重ねる。時間を一直線に区切るというより、複数の歯車の組み合わせとして捉える。', use:'数の周期を通して儀礼や宇宙観を精密に表現する。現代の月次会計には直接的ではないが、周期を読む視点を際立たせる。', scores:[3,5,2,2,2], bars:[20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,5] }
+    };
+    const comparisonRows = [
+      { key:'gregorian', label:'グレゴリオ暦', scores:[5,2,1,5,5] },
+      { key:'persian', label:'ペルシア暦', scores:[5,4,1,4,3] },
+      { key:'ethiopian', label:'エチオピア暦', scores:[4,5,1,4,3] },
+      { key:'hijri', label:'ヒジュラ暦', scores:[1,4,5,3,4] },
+      { key:'maya', label:'マヤ／メソアメリカ暦', scores:[3,5,2,2,2] }
+    ];
+    const scoreLabels = ['季節との一致度', '月の日数の均一性', '月齢（自然）との一致', '現代の事務・会計処理', '7曜日の連続性'];
+    const state = { month: 1, day: 1, category: 'すべて', tags: new Set(), query: '', sort: 'timeline', definitionOpen: false };
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+    const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    const imageHtml = (item, className = '') => `<img class="${className}" src="${item.image}" alt="${escapeHtml(item.name)}" ${item.fallback ? `onerror="this.onerror=null;this.src='${item.fallback}'"` : ''}>`;
+    const pad = n => String(n).padStart(2, '0');
+    const mod = (n, m) => ((n % m) + m) % m;
+    const isLeap = year => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const monthDays = (month, year = CALENDAR_YEAR) => [31, isLeap(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+    const dateForState = () => new Date(CALENDAR_YEAR, state.month - 1, state.day, 12);
+    const dateDiff = (a, b) => Math.round((a - b) / 86400000);
+    function normalize(value) {
+      return String(value).normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, char => String.fromCharCode(char.charCodeAt(0) - 0x60)).replace(/[\s\-‐‑‒–—―ー]/g, '');
+    }
+    function highlight(text, query) {
+      if (!query) return escapeHtml(text);
+      const original = String(text);
+      const nq = normalize(query);
+      if (!nq) return escapeHtml(original);
+      let output = '', index = 0, found = false;
+      while (index < original.length) {
+        let foundAt = -1, endAt = -1;
+        for (let i = index; i < original.length; i++) {
+          let normalized = '', end = i;
+          for (; end < original.length && normalized.length < nq.length; end++) normalized += normalize(original[end]);
+          if (normalized === nq) { foundAt = i; endAt = end; break; }
+        }
+        if (foundAt === -1) { output += escapeHtml(original.slice(index)); break; }
+        output += escapeHtml(original.slice(index, foundAt)) + '<mark>' + escapeHtml(original.slice(foundAt, endAt)) + '</mark>';
+        index = endAt; found = true;
+      }
+      return found ? output : escapeHtml(original);
+    }
+    function allArchiveTags() { return [...new Set(archiveItems.flatMap(item => item.tags))]; }
+    function renderPickers() {
+      const makeOptions = (kind, count, suffix) => Array.from({length: count}, (_, i) => `<button type="button" class="picker-option ${state[kind] === i + 1 ? 'is-selected' : ''}" data-value="${i + 1}">${i + 1}${suffix}</button>`).join('');
+      $('#monthScroll').innerHTML = makeOptions('month', 12, '月');
+      $('#dayScroll').innerHTML = makeOptions('day', 31, '日');
+      ['month','day'].forEach(kind => {
+        const scroller = $(`#${kind}Scroll`);
+        $$('.picker-option', scroller).forEach(button => button.addEventListener('click', () => setPicker(kind, Number(button.dataset.value), true)));
+        scroller.addEventListener('scroll', () => requestAnimationFrame(() => syncPickerFromScroll(kind)), { passive: true });
+        scroller.addEventListener('wheel', event => {
+          event.preventDefault();
+          if (Math.abs(event.deltaY) > 3) setPicker(kind, state[kind] + (event.deltaY > 0 ? 1 : -1), true);
+        }, { passive: false });
+        let drag = null;
+        scroller.addEventListener('pointerdown', event => {
+          if (event.pointerType !== 'mouse') return;
+          drag = { y: event.clientY, top: scroller.scrollTop };
+          scroller.setPointerCapture(event.pointerId);
+        });
+        scroller.addEventListener('pointermove', event => {
+          if (!drag) return;
+          scroller.scrollTop = drag.top - (event.clientY - drag.y);
+        });
+        scroller.addEventListener('pointerup', () => { drag = null; });
+      });
+      requestAnimationFrame(() => scrollPickerTo('month', false));
+      requestAnimationFrame(() => scrollPickerTo('day', false));
+    }
+    function scrollPickerTo(kind, smooth = true) {
+      const scroller = $(`#${kind}Scroll`);
+      const option = $(`.picker-option[data-value="${state[kind]}"]`, scroller);
+      if (!option) return;
+      scroller.scrollTo({ top: option.offsetTop - (scroller.clientHeight - option.offsetHeight) / 2, behavior: smooth ? 'smooth' : 'auto' });
+    }
+    let scrollTimers = { month: null, day: null };
+    function syncPickerFromScroll(kind) {
+      const scroller = $(`#${kind}Scroll`);
+      const center = scroller.scrollTop + scroller.clientHeight / 2;
+      const options = $$('.picker-option', scroller);
+      let nearest = options[0], distance = Infinity;
+      options.forEach(option => {
+        const d = Math.abs(option.offsetTop + option.offsetHeight / 2 - center);
+        if (d < distance) { distance = d; nearest = option; }
+      });
+      if (nearest && Number(nearest.dataset.value) !== state[kind]) {
+        state[kind] = Number(nearest.dataset.value);
+        if (kind === 'month' && state.day > monthDays(state.month)) state.day = monthDays(state.month);
+        updateTimeDial(false);
+      }
+      clearTimeout(scrollTimers[kind]);
+      scrollTimers[kind] = setTimeout(() => scrollPickerTo(kind, true), 80);
+    }
+    function setPicker(kind, value, smooth = false) {
+      const max = kind === 'month' ? 12 : 31;
+      state[kind] = mod(value - 1, max) + 1;
+      if (kind === 'month' && state.day > monthDays(state.month)) state.day = monthDays(state.month);
+      updateTimeDial(smooth);
+    }
+    function gregorianToJd(year, month, day) {
+      const a = Math.floor((14 - month) / 12), y = year + 4800 - a, m = month + 12 * a - 3;
+      return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+    }
+    function jdToIslamic(jd) {
+      const epoch = 1948440;
+      const z = Math.floor(jd) + 1;
+      const year = Math.floor((30 * (z - epoch) + 10646) / 10631);
+      const first = islamicToJd(year, 1, 1);
+      const month = Math.min(12, Math.ceil((z - 29 - first) / 29.5) + 1);
+      const day = z - islamicToJd(year, month, 1) + 1;
+      return { year, month, day };
+    }
+    function islamicToJd(year, month, day) { return day + Math.ceil(29.5 * (month - 1)) + (year - 1) * 354 + Math.floor((3 + 11 * year) / 30) + 1948439; }
+    function toPersian(date) {
+      const startThis = new Date(date.getFullYear(), 2, 21, 12);
+      const before = date < startThis;
+      const start = before ? new Date(date.getFullYear() - 1, 2, 21, 12) : startThis;
+      let ordinal = dateDiff(date, start);
+      const lengths = [31,31,31,31,31,31,30,30,30,30,30, before && isLeap(date.getFullYear()-1) ? 30 : 29];
+      let month = 1;
+      while (ordinal >= lengths[month - 1] && month < 12) { ordinal -= lengths[month - 1]; month++; }
+      return { year: date.getFullYear() - (before ? 622 : 621), month, day: ordinal + 1 };
+    }
+    function toEthiopian(date) {
+      const startThis = new Date(date.getFullYear(), 8, 11, 12);
+      const before = date < startThis;
+      const start = before ? new Date(date.getFullYear() - 1, 8, 11, 12) : startThis;
+      const ordinal = dateDiff(date, start);
+      return { year: date.getFullYear() - (before ? 9 : 8), month: Math.floor(ordinal / 30) + 1, day: ordinal % 30 + 1 };
+    }
+    function toMaya(date) {
+      const base = new Date(2012, 11, 21, 12);
+      const days = dateDiff(date, base);
+      const haabNames = ['ポプ','ウォ','シップ','ソッツ','セック','シュル','ヤシュキン','モル','チェン','ヤシュ','サック','ケフ','マク','カンキン','ムワン','パシュ','カヤブ','クムク','ワイェブ'];
+      const tzolkinNames = ['イミシュ','イク','アクバル','カン','チクチャン','キミ','マニク','ラマト','ムルク','オク','チュウェン','エブ','ベン','イシュ','メン','キブ','カバン','エツナブ','カワク','アハウ'];
+      const haab = mod(days + 17 * 20 + 3, 365);
+      const hm = Math.floor(haab / 20), hd = haab % 20;
+      const tzNum = mod(days + 3, 13) + 1, tzName = tzolkinNames[mod(days + 19, 20)];
+      return { haab: `${hd} ${haabNames[hm]}`, tzolkin: `${tzNum} ${tzName}` };
+    }
+    function moonSymbol(day) { return ['●','◔','◑','◕'][Math.min(3, Math.floor((day - 1) / 8))]; }
+    function currentCalendarValues() {
+      const date = dateForState();
+      const persian = toPersian(date), ethiopian = toEthiopian(date), hijri = jdToIslamic(gregorianToJd(CALENDAR_YEAR, state.month, state.day)), maya = toMaya(date);
+      const jpWeek = ['日','月','火','水','木','金','土'][date.getDay()];
+      return {
+        gregorian: { main: `${CALENDAR_YEAR}年 ${state.month}月${state.day}日`, sub: `${jpWeek}曜日 / ${state.month}月は${monthDays(state.month)}日` },
+        persian: { main: `${persian.year}年 ${persian.month}月${persian.day}日`, sub: `春分から ${dateDiff(date, new Date(CALENDAR_YEAR,2,21,12)) + 1}日目` },
+        ethiopian: { main: `${ethiopian.year}年 ${ethiopian.month}月${ethiopian.day}日`, sub: ethiopian.month === 13 ? '小さな13か月目' : '30日で揃う月' },
+        hijri: { main: `${hijri.year}年 ${hijri.month}月${hijri.day}日`, sub: `${moonSymbol(hijri.day)} 月齢と呼応する日付` },
+        maya: { main: `${maya.haab}`, sub: `ツォルキン：${maya.tzolkin}` }
+      };
+    }
+    function renderCalendarCards() {
+      const values = currentCalendarValues();
+      $('#calendarIndex').innerHTML = Object.entries(calendarInfo).map(([key, info]) => `<button type="button" data-calendar="${key}">${info.no} ${info.title}</button>`).join('');
+      $('#calendarGrid').innerHTML = Object.entries(calendarInfo).map(([key, info]) => {
+        const val = values[key];
+        const max = Math.max(...info.bars);
+        return `<article class="calendar-card" tabindex="0" role="button" data-calendar="${key}" aria-label="${info.title}の詳細を開く">
+          <div class="card-no">${info.no} / ${info.type}</div><h3>${info.title}</h3>
+          <div class="cal-date">${val.main}</div><div class="cal-sub">${val.sub}</div>
+          <div class="struct-bars" aria-label="${info.structure}">${info.bars.map(n => `<i style="height:${Math.max(7, n / max * 100)}%"></i>`).join('')}</div>
+          <div class="cal-foot"><span>${info.structure}</span>${key === 'hijri' ? `<span class="moon">${moonSymbol(jdToIslamic(gregorianToJd(CALENDAR_YEAR, state.month, state.day)).day)}</span>` : '<span>↗</span>'}</div>
+        </article>`;
+      }).join('');
+      $$('[data-calendar]').forEach(el => {
+        el.addEventListener('click', () => openCalendarModal(el.dataset.calendar));
+        el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && el.matches('.calendar-card')) { e.preventDefault(); openCalendarModal(el.dataset.calendar); } });
+      });
+    }
+    function updateTimeDial(scroll) {
+      const date = dateForState(), weekday = ['SUN','MON','TUE','WED','THU','FRI','SAT'][date.getDay()];
+      $('#selectedIso').textContent = `${CALENDAR_YEAR}.${pad(state.month)}.${pad(state.day)}`;
+      $('#selectedWeekday').textContent = weekday;
+      $('#dateValidity').textContent = `${isLeap(CALENDAR_YEAR) ? 366 : 365}日の年 / ${state.month}月は${monthDays(state.month)}日`;
+      $$('.picker-option').forEach(option => {
+        const parent = option.closest('.picker');
+        const kind = parent.dataset.picker;
+        option.classList.toggle('is-selected', Number(option.dataset.value) === state[kind]);
+      });
+      renderCalendarCards();
+      if (scroll) { scrollPickerTo('month'); scrollPickerTo('day'); }
+    }
+    function renderComparison() {
+      const head = `<div class="matrix-head"><div>CALENDAR SYSTEM</div>${scoreLabels.map(label => `<div>${label}</div>`).join('')}</div>`;
+      const rows = comparisonRows.map(row => `<div class="matrix-row"><div class="matrix-cal"><span>${calendarInfo[row.key].no}</span>${row.label}</div>${row.scores.map((score, index) => `<div class="score ${index === 0 ? 'season' : index === 3 ? 'admin' : index === 4 ? 'week' : ''}" data-score="${score}/5"><i style="width:${score * 20}%"></i></div>`).join('')}</div>`).join('');
+      $('#comparisonMatrix').innerHTML = head + rows;
+    }
+    function renderArchiveFilters() {
+      $('#categoryFilters').innerHTML = Object.keys(categories).map(category => `<button class="filter-button ${state.category === category ? 'is-active' : ''}" type="button" data-category="${category}">${category}</button>`).join('') + `<button id="definitionToggle" class="filter-button" type="button" aria-expanded="${state.definitionOpen}">分類について ${state.definitionOpen ? '−' : '+'}</button>`;
+      const selected = state.tags;
+      $('#tagFilters').innerHTML = allArchiveTags().map(tag => `<button class="tag-button ${selected.has(tag) ? 'is-active' : ''}" type="button" data-tag="${tag}">${tag}</button>`).join('');
+      $('#suggestedTags').innerHTML = allArchiveTags().map(tag => `<button class="tag-button" type="button" data-tag="${tag}">${tag}</button>`).join('');
+      $$('[data-category]').forEach(button => button.addEventListener('click', () => { state.category = button.dataset.category; renderArchive(); }));
+      $('#definitionToggle').addEventListener('click', () => { state.definitionOpen = !state.definitionOpen; renderArchive(); });
+      $$('.tag-button').forEach(button => button.addEventListener('click', () => { const tag = button.dataset.tag; state.tags.has(tag) ? state.tags.delete(tag) : state.tags.add(tag); renderArchive(); }));
+    }
+    function filteredArchive() {
+      const query = normalize(state.query);
+      const list = archiveItems.filter(item => {
+        const matchesCategory = state.category === 'すべて' || item.category === state.category;
+        const matchesTags = [...state.tags].every(tag => item.tags.includes(tag));
+        const text = [item.name,item.category,item.calendar,item.year,item.note,...item.tags].join(' ');
+        return matchesCategory && matchesTags && (!query || normalize(text).includes(query));
+      });
+      const categoryOrder = ['太陽暦','太陰暦','複合・周期暦'];
+      return list.sort((a,b) => state.sort === 'name' ? a.name.localeCompare(b.name, 'ja') : state.sort === 'category' ? categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category) || a.order - b.order : a.order - b.order);
+    }
+    function renderArchive() {
+      renderArchiveFilters();
+      const list = filteredArchive();
+      const query = state.query;
+      $('#archiveCount').textContent = `${list.length} / ${archiveItems.length}件`;
+      const definition = $('#definition');
+      definition.innerHTML = state.category === 'すべて'
+        ? ['太陽暦','太陰暦','複合・周期暦'].map(category => `<b>${category}</b>：${categories[category]}`).join('<br>')
+        : `<b>${state.category}</b>：${categories[state.category]}`;
+      definition.classList.toggle('is-visible', state.category !== 'すべて' || state.definitionOpen);
+      const grid = $('#archiveGrid'), noResults = $('#noResults');
+      $$('.archive-card', grid).forEach(card => card.remove());
+      noResults.classList.toggle('is-visible', list.length === 0);
+      list.forEach(item => {
+        const article = document.createElement('article');
+        article.className = 'archive-card'; article.tabIndex = 0; article.setAttribute('role','button'); article.setAttribute('aria-label', `${item.name}を開く`);
+        article.innerHTML = `<div class="archive-thumb">${imageHtml(item)}</div><h3>${highlight(item.name, query)}</h3><div class="archive-meta"><span>${highlight(item.category, query)}</span><span>${highlight(item.year, query)}</span></div>`;
+        article.addEventListener('click', () => openArchiveModal(item.id));
+        article.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openArchiveModal(item.id); } });
+        grid.insertBefore(article, noResults);
+      });
+    }
+    function scoreMeters(scores) { return scoreLabels.map((label, i) => `<div><div class="meter-name"><span>${label}</span><span>${scores[i]}/5</span></div><div class="meter"><i style="width:${scores[i] * 20}%"></i></div></div>`).join(''); }
+    function openCalendarModal(key) {
+      const info = calendarInfo[key], item = archiveItems.find(entry => entry.id === info.image), values = currentCalendarValues()[key];
+      $('#modalContent').innerHTML = `<div class="detail-layout"><figure class="detail-image">${imageHtml(item)}<figcaption>RELATED PLATE / ${item.year}</figcaption></figure><div><div class="section-kicker">${info.no} / ${info.type}</div><h2 id="modalTitle">${info.title}</h2><p class="detail-lead">${values.main}<br><span style="color:var(--red);font-family:var(--sans);font-size:12px;letter-spacing:.06em">${values.sub}</span></p><h3 class="detail-heading">HISTORY &amp; BACKGROUND</h3><p class="detail-copy">${info.description}</p><h3 class="detail-heading">YEAR / CALCULATION</h3><p class="detail-copy"><b>${info.structure}</b><br>${info.use}</p><h3 class="detail-heading">USABILITY METER / 5 POINTS</h3><div class="meter-list">${scoreMeters(info.scores)}</div><p class="modal-caption">関連図版：${item.name} — ${item.note}</p></div></div>`;
+      showModal();
+    }
+    function openArchiveModal(id) {
+      const item = archiveItems.find(entry => entry.id === id);
+      $('#modalContent').innerHTML = `<div class="archive-detail"><figure class="detail-image">${imageHtml(item)}<figcaption>PLATE ${pad(item.id)} / ${item.year}</figcaption></figure><div><div class="section-kicker">PRIMARY MATERIAL / ${item.category}</div><h2 id="modalTitle">${item.name}</h2><dl><dt>分類</dt><dd>${item.category}</dd><dt>暦法</dt><dd>${item.calendar}</dd><dt>年代</dt><dd>${item.year}</dd><dt>タグ</dt><dd>${item.tags.map(tag => `<span class="modal-tag">${tag}</span>`).join('')}</dd></dl><p class="modal-caption">${item.note}</p></div></div>`;
+      showModal();
+    }
+    let lastFocus = null;
+    function showModal() { lastFocus = document.activeElement; $('#detailModal').classList.add('is-open'); document.body.classList.add('modal-open'); $('#modalClose').focus(); }
+    function closeModal() { $('#detailModal').classList.remove('is-open'); document.body.classList.remove('modal-open'); if (lastFocus) lastFocus.focus(); }
+    function initNavigation() {
+      $$('.nav-tab').forEach(button => button.addEventListener('click', () => {
+        const target = button.dataset.tab;
+        $$('.nav-tab').forEach(tab => tab.setAttribute('aria-selected', String(tab === button)));
+        $$('.view').forEach(view => view.classList.toggle('is-active', view.id === target));
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      }));
+    }
+    function init() {
+      renderPickers(); updateTimeDial(false); renderComparison(); renderArchive(); initNavigation();
+      $$('.picker-arrow').forEach(button => button.addEventListener('click', () => setPicker(button.dataset.target, state[button.dataset.target] + Number(button.dataset.step), true)));
+      $('#searchInput').addEventListener('input', event => { state.query = event.target.value; renderArchive(); });
+      $('#sortSelect').addEventListener('change', event => { state.sort = event.target.value; renderArchive(); });
+      $('#modalClose').addEventListener('click', closeModal);
+      $('#detailModal').addEventListener('click', event => { if (event.target === $('#detailModal')) closeModal(); });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('#detailModal').classList.contains('is-open')) closeModal(); });
+    }
+    init();
+  </script>
+</body>
+</html>
